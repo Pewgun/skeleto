@@ -1867,7 +1867,7 @@ class GraphEditor(Events, Drawing):
                         undo = UndoEdgeDel(self, node1, node2)
                         self.undo_list.append(undo)
 
-            elif key == keyboard.Key.backspace :
+            elif key == keyboard.Key.backspace and False:
 
                 """
 

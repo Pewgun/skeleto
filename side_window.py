@@ -651,12 +651,35 @@ class SideBar:
         """
 
         def undo():
-            if not self.editor.undo_list:
+            ed = self.editor
+            if ed.modes[ed.mode_id] == "delete_edge":
+                # Enter here if we want remove node selection for deleting an edge .
+
+                # Getting node1 and node2 .
+                node1 = ed.edge_delete_data["node1"]
+                node2 = ed.edge_delete_data["node2"]
+
+                # Check if node1 and node2 are selected .
+                if node1 is not None or node2 is not None:
+                    # Enter here only when a node is selected .
+
+                    # Resetting self.edge_delete_data .
+                    ed.edge_delete_data = {"node1": None, "node2": None} 
+
+                    # Redrawing the two nodes of the edge that was deleted .
+                    ed.draw_two_or_one_nodes(node1, node2)
+                    
+                    # If any node has been selected in this mode then we just want to deselect them and do nothing else .
+                    return
+
+                # If there was no selection we perform undo .
+
+            if not ed.undo_list:
                 # Enter here if the self.undo_list is empty so that we wouldn't pop an empty list .
                 return
             
             # Getting undo dict .
-            undo_el = self.editor.undo_list.pop()
+            undo_el = ed.undo_list.pop()
 
             if undo_el :
                 undo_el.undo()

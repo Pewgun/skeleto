@@ -646,6 +646,25 @@ class SideBar:
         self.editor.editor_mode = tk.StringVar(value="MODE: SKELETON")
         tk.Label(self.control_frame, textvariable=self.editor.editor_mode , fg="blue").pack(padx=10, pady=5)
 
+        """
+        Undo button .
+        """
+
+        def undo():
+            if not self.editor.undo_list:
+                # Enter here if the self.undo_list is empty so that we wouldn't pop an empty list .
+                return
+            
+            # Getting undo dict .
+            undo_el = self.editor.undo_list.pop()
+
+            if undo_el :
+                undo_el.undo()
+            else :
+                print("There is nothing to undo !")
+
+        tk.Button(self.control_frame, text="undo", command=undo).pack(pady=10)
+
 """
 
 1. When moving node and its neighbor is green after moving green color disappears .

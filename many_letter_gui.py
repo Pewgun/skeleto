@@ -1933,6 +1933,8 @@ class GraphEditor(Events, Drawing):
                 Undoing actions . 
                 Both move and delete actions .
                 """
+
+                return
                 
                 if not self.undo_list:
                     # Enter here if the self.undo_list is empty so that we wouldn't pop an empty list .

@@ -33,6 +33,10 @@ class UndoNodeDel:
                 # Enter here if delted node is 'green' .
                 # If it is then when we undo this node we should have a 'green' node .
                 self.editor.redraw_node(self.node, self.edges, color=Color.GREEN, delete=False)
+
+                """ Add node to placed node list ."""
+
+                self.editor.placed_drones.append(self.node)
             else :
                 # Default node undo .
                 self.editor.redraw_node(self.node, self.edges, delete=False)

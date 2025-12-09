@@ -465,11 +465,12 @@ class Events:
 
             """
             
-            I think the erro is here !!!!!!!!!!!!!!!!!!!!!!!!!!
+            I think the error is here !!!!!!!!!!!!!!!!!!!!!!!!!!
 
             """
 
             # Redraw graph only from widgets .
+            print("------------")
             self.draw_graph_from_widgets()
 
             # Here we need the graph to be drawn with green nodes .
@@ -595,8 +596,14 @@ class Drawing:
                 # Checking if node is node1 or node2. If it is then we color it to keep the selection seen .
                 self.draw_create_node(node, delete=False, color=Color.RED)
             elif node in self.placed_drones:
+                """
+                
+                When undoing we probably don't add green node back to placed drones .
+                
+                """
                 # Only colors if these nodes are in placed_drones[] and not selected to delete edge .
                 self.draw_create_node(node, delete=False, color=Color.GREEN)
+                print("green")
             else:
                 self.draw_create_node(node, delete=False)
     
@@ -1868,6 +1875,12 @@ class GraphEditor(Events, Drawing):
                         self.undo_list.append(undo)
 
             elif key == keyboard.Key.backspace and False:
+
+                """
+                
+                * When deleting and then undoing and then panning green nodes disappear .
+
+                """
 
                 """
 

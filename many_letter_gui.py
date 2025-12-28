@@ -11,6 +11,36 @@ import json
 
 # pyinstaller --onefile --windowed --name skeleto many_letter_gui.py
 
+def get_available_fonts():
+    """Get list of available fonts from fonts folder and system"""
+    import os
+    fonts = []
+    
+    # Add fonts from local fonts folder
+    fonts_dir = os.path.join(os.path.dirname(__file__), "fonts")
+    if os.path.exists(fonts_dir):
+        for file in os.listdir(fonts_dir):
+            if file.lower().endswith(('.ttf', '.otf')):
+                fonts.append((file.split('.')[0], os.path.join(fonts_dir, file)))
+    
+    # Add common system fonts
+    system_fonts = [
+        ("Arial", "arial.ttf"),
+        ("Times New Roman", "times.ttf"),
+        ("Calibri", "calibri.ttf"),
+        ("Verdana", "verdana.ttf")
+    ]
+    
+    for name, path in system_fonts:
+        try:
+            # Test if font exists by trying to load it
+            ImageFont.truetype(path, 12)
+            fonts.append((name, path))
+        except:
+            pass
+    
+    return fonts
+
 def render_letter(char, font_path, size=250):
 
     img = Image.new('L', (size, size), color=255)
@@ -2342,9 +2372,8 @@ class GraphEditor(Events, Drawing):
         if success:
             self.pos = {tuple(p): (p[0], p[1]) for p in points} # Now self.pos stores drone positions .
         else:
-            points = prev_pos.copy()
+            points = list(prev_pos.keys())
             self.pos = prev_pos.copy()
-            print("here we are !")
 
         for p in points: #pivots:
             node = tuple(p)
@@ -2446,15 +2475,11 @@ if __name__ == "__main__":
     space_after_index = []
     if choice.get().lower() == "string" :
         sequence = value.get().strip()
-        #sequence = "AVWMNZR" # 'j'
-        #sequence = "make"
-        #sequence = "C"
-        #sequence = "CocaCola"
-        #sequence = "o"
-
-        #sequence = value.get()
-
-        #sequence = "C"
+        
+        # Get selected font path from the pre_window
+        import __main__
+        selected_font = getattr(__main__, 'selected_font_path', "arial.ttf")
+        
         for i, letter in enumerate(sequence): # Here we have the sequence we want to place drones at .
             if letter == " ":
                 index = i - 1 - len(space_after_index)
@@ -2463,7 +2488,7 @@ if __name__ == "__main__":
 
             print(letter)
             #Gettting an image of the letter.
-            img = render_letter(letter, "arial.ttf")
+            img = render_letter(letter, selected_font)
             #img, base_line = render_letter_with_baseline(letter, "arial.ttf")
 
             #Getting skeleton from the image.

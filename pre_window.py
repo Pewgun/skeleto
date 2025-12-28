@@ -1,5 +1,36 @@
 import tkinter as tk
 from tkinter import filedialog, ttk
+import os
+from PIL import ImageFont
+
+def get_available_fonts():
+    """Get list of available fonts from fonts folder and system"""
+    fonts = []
+    
+    # Add fonts from local fonts folder
+    fonts_dir = os.path.join(os.path.dirname(__file__), "fonts")
+    if os.path.exists(fonts_dir):
+        for file in os.listdir(fonts_dir):
+            if file.lower().endswith(('.ttf', '.otf')):
+                fonts.append((file.split('.')[0], os.path.join(fonts_dir, file)))
+    
+    # Add common system fonts
+    system_fonts = [
+        ("Arial", "arial.ttf"),
+        ("Times New Roman", "times.ttf"),
+        ("Calibri", "calibri.ttf"),
+        ("Verdana", "verdana.ttf")
+    ]
+    
+    for name, path in system_fonts:
+        try:
+            # Test if font exists by trying to load it
+            ImageFont.truetype(path, 12)
+            fonts.append((name, path))
+        except:
+            pass
+    
+    return fonts
 
 class InitialSelector:
     #def __init__(self, master, result):
@@ -7,12 +38,18 @@ class InitialSelector:
         # 1. Initialize and hide the master window
         self.master = master
         self.master.title("Initial Choice")
-        self.master.geometry("300x400")
+        self.master.geometry("300x500")
         self.master.protocol("WM_DELETE_WINDOW", self.on_close)
 
         # Variable to hold the radio button selection
         self.choice = choice
         self.value = value
+        
+        # Font selection variable
+        self.selected_font = tk.StringVar()
+        self.available_fonts = get_available_fonts()
+        if self.available_fonts:
+            self.selected_font.set(self.available_fonts[0][1])  # Set first font as default
 
         # --- Setup Radio Buttons ---
         
@@ -64,6 +101,15 @@ class InitialSelector:
         tk.Label(self.string_input_frame, text="Input string:", fg="blue").pack(anchor=tk.W, pady=5)
         self.string_entry = ttk.Entry(self.string_input_frame, width=30)
         self.string_entry.pack(pady=5)
+        
+        # Font selection dropdown
+        tk.Label(self.string_input_frame, text="Select Font:", fg="blue").pack(anchor=tk.W, pady=(10,5))
+        self.font_combo = ttk.Combobox(self.string_input_frame, width=27, state="readonly")
+        if self.available_fonts:
+            font_names = [name for name, path in self.available_fonts]
+            self.font_combo['values'] = font_names
+            self.font_combo.set(font_names[0])  # Set first font as default
+        self.font_combo.pack(pady=5)
 
         """ Creating a button to close the initial window for user input . """
         # --- Setup Go Button ---
@@ -129,6 +175,16 @@ class InitialSelector:
         if selected_mode == "string" and self.string_entry.get().strip() != "":
             user_string = self.string_entry.get().strip()
             self.value.set(user_string)
+            
+            # Store selected font path
+            if hasattr(self, 'font_combo') and self.font_combo.get():
+                selected_font_name = self.font_combo.get()
+                for name, path in self.available_fonts:
+                    if name == selected_font_name:
+                        # Store the font path in a way the main app can access it
+                        import __main__
+                        __main__.selected_font_path = path
+                        break
 
             self.master.destroy() # Close the InitialSelector window
         elif selected_mode == "file" and self.in_file_path != "" :

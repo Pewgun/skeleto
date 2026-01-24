@@ -134,7 +134,6 @@ class Events:
         # 3. We want to check if points away from top, bottom, right and left align ?
         # 4. we can check for vectors that come out of the middle into the curcor and check if they are within the elipse .
 
-
         for node, (nx, ny) in self.pos.items():
             # The distance is in terms of layout coordinates .
             dist = ((nx - x)**2 + (ny - y)**2)**0.5
@@ -745,7 +744,7 @@ class Drawing:
         """
 
         # Validating if n1 is an integer .
-        assert isinstance(n1, int), "The first node is not an integer . "
+        #assert isinstance(n1, int), "The first node is not an integer . "
 
         # Placing the first node .
         self.place_node(n1)
@@ -756,7 +755,7 @@ class Drawing:
             return
         
         # Validating if n2 is an integer .
-        assert isinstance(n2, int), "The second node is not an integer . "
+        #assert isinstance(n2, int), "The second node is not an integer . "
         
         # Placing the second node .
         self.place_node(n2)
@@ -2274,21 +2273,38 @@ class GraphEditor(Events, Drawing):
             return
         
 
-        prev_pos = self.pos
+        #prev_pos = self.pos
         self.pos = self.skeleton_node_pos
         
         exists = False
         if (self.number_of_drones, self.layout_height, self.min_dist) in self.drone_num_length_to_drones:
+            print("Drone placement exists!")
             exists  = True
             points = self.drone_num_length_to_drones[(self.number_of_drones, self.layout_height, self.min_dist)][0]
             drone_paths = self.drone_num_length_to_drones[(self.number_of_drones, self.layout_height, self.min_dist)][1]
 
             saved_pos = self.drone_num_length_to_drones[(self.number_of_drones, self.layout_height, self.min_dist)][2]
 
+            # We check if the settings are the same and the skeleton hasn't been changed .
             for node, (x, y) in saved_pos.items():
                 if node not in self.pos and self.pos[node] != (x, y):
+                    print("exists == False")
                     exists = False
                     break
+
+        """
+
+        exists is True.
+
+        I think we are not using self.drone_paths . We don't need to because points stores everything .
+
+        prev_pos holds previous drone placement that is why maybe it doesn't change .
+
+        ---
+
+        * Maybe if ask to update drones but nothing changed then after self.vizulaiztion check don't do anything .
+
+        """
         
         success = False
         if not exists :
@@ -2339,12 +2355,23 @@ class GraphEditor(Events, Drawing):
         self.skeleton_node_pos = self.pos
 
         # Drawing drones .
-        if success:
+        if success: # False
             self.pos = {tuple(p): (p[0], p[1]) for p in points} # Now self.pos stores drone positions .
         else:
-            points = prev_pos.copy()
-            self.pos = prev_pos.copy()
+            # Enters here !
+            #points = prev_pos.copy() # points already hold the right values .
+            #self.pos = prev_pos.copy()
+            self.pos = {tuple(p): (p[0], p[1]) for p in points}
             print("here we are !")
+
+            """
+            
+            * Check if we have that when we are in saved drone placement but we change drone count why it doesn't change drone placement,
+            while being in drone placement mode but only after switching through modes.
+
+            while in drone mode and we updated drone num and we go to saved drone placement no changes happen.
+
+            """
 
         for p in points: #pivots:
             node = tuple(p)

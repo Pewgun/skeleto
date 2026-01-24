@@ -167,6 +167,8 @@ class SaveSelector:
             # Saving x and y coordinates for each node .
             nodes[str(k)]["x"] = int(v[0])
             nodes[str(k)]["y"] = int(v[1])
+
+        """str to int!!!!!!!!!!!!!!!!!!!!"""
         
         sk["nodes"] = nodes
 
